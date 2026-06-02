@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Lab3 OIDC</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 600px;
+            margin: 60px auto;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 16px;
+            background: #f4f4f4;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            min-height: 60px;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Lab 3 — OIDC Authentication</h2>
+
+    <button onclick="login()">🔐 Login via Casdoor</button>
+    <button onclick="getUserInfo()">👤 Get User Info</button>
+    <button onclick="logout()">🚪 Logout</button>
+
+    <div id="result">Натисніть кнопку...</div>
+
+    <script>
+        function login() {
+            window.location.href = '/login';
+        }
+
+        async function getUserInfo() {
+            const res = await fetch('/user-info', { credentials: 'include' });
+            const el = document.getElementById('result');
+            if (res.status === 401) {
+                el.innerHTML = '<span class="error">401 Unauthorized — спочатку виконайте Login</span>';
+                return;
+            }
+            const data = await res.json();
+            el.textContent = JSON.stringify(data, null, 2);
+        }
+
+        function logout() {
+            document.cookie = 'token=; Max-Age=0; Path=/';
+            document.getElementById('result').textContent = 'Токен видалено.';
+        }
+    </script>
+</body>
+
+</html>
